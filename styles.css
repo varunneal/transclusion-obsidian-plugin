@@ -1,0 +1,214 @@
+/*
+ * Transclusion
+ * Resting state: a quiet mark that tells "this text also lives in other notes".
+ * Active state: the accent colour and a chip at the trailing edge of the span.
+ */
+
+body {
+	--tx-rest: var(--text-faint);
+	--tx-accent: var(--interactive-accent);
+	--tx-warning: var(--text-warning, var(--color-orange));
+	--tx-bar-width: 2px;
+	--tx-bar-offset: 10px;
+	--tx-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------------------------------------------------------------- inline span */
+
+.tx-span {
+	border-bottom: 1px dotted var(--tx-rest);
+	padding-bottom: 1px;
+	transition: border-color 140ms var(--tx-ease);
+}
+
+.tx-span.tx-active {
+	border-bottom-color: var(--tx-accent);
+}
+
+.tx-span.tx-frozen {
+	border-bottom-style: dashed;
+	border-bottom-color: var(--tx-warning);
+}
+
+/* ---------------------------------------------------------------- multi-line span */
+
+.markdown-source-view.mod-cm6 .cm-line.tx-line::after {
+	content: '';
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: calc(-1 * var(--tx-bar-offset));
+	width: var(--tx-bar-width);
+	background-color: var(--tx-rest);
+	opacity: 0.55;
+	pointer-events: none;
+	transition:
+		background-color 140ms var(--tx-ease),
+		opacity 140ms var(--tx-ease);
+}
+
+.markdown-source-view.mod-cm6 .cm-line.tx-line-first::after {
+	inset-block-start: 0.2em;
+	border-start-start-radius: var(--tx-bar-width);
+	border-start-end-radius: var(--tx-bar-width);
+}
+
+.markdown-source-view.mod-cm6 .cm-line.tx-line-last::after {
+	inset-block-end: 0.2em;
+	border-end-start-radius: var(--tx-bar-width);
+	border-end-end-radius: var(--tx-bar-width);
+}
+
+.markdown-source-view.mod-cm6 .cm-line.tx-line.tx-active::after {
+	background-color: var(--tx-accent);
+	opacity: 1;
+}
+
+.markdown-source-view.mod-cm6 .cm-line.tx-line.tx-frozen::after {
+	background-color: var(--tx-warning);
+	opacity: 1;
+}
+
+/* ---------------------------------------------------------------- trailing-edge chip */
+
+/* A quiet icon button, in the style of the copy button of a code block. */
+.tx-chip {
+	--icon-size: 0.9em;
+	--icon-stroke: 2px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	margin-inline-start: 0.2em;
+	padding: 0.14em 0.22em;
+	border-radius: var(--radius-s);
+	background-color: transparent;
+	color: var(--tx-accent);
+	line-height: 1;
+	text-indent: 0;
+	vertical-align: -0.16em;
+	cursor: var(--cursor);
+	user-select: none;
+	-webkit-user-select: none;
+	transition:
+		background-color 120ms var(--tx-ease),
+		color 120ms var(--tx-ease);
+	animation: tx-chip-in 160ms var(--tx-ease);
+}
+
+.tx-chip .svg-icon {
+	width: var(--icon-size);
+	height: var(--icon-size);
+	stroke-width: var(--icon-stroke);
+}
+
+.tx-chip:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+.tx-chip:active {
+	background-color: var(--background-modifier-active-hover, var(--background-modifier-hover));
+}
+
+.tx-chip.tx-chip-frozen {
+	color: var(--tx-warning);
+}
+
+@keyframes tx-chip-in {
+	from {
+		opacity: 0;
+		transform: translateX(-2px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* ---------------------------------------------------------------- empty span prompt */
+
+.tx-empty {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	box-sizing: border-box;
+	padding: 0.15em 0.3em 0.15em 0.65em;
+	border: 1px dashed var(--background-modifier-border-hover);
+	border-radius: 999px;
+	background-color: var(--background-secondary);
+	color: var(--text-muted);
+	font-family: var(--font-interface);
+	font-size: 0.78em;
+	font-style: normal;
+	font-weight: 400;
+	line-height: 1.4;
+	text-indent: 0;
+	vertical-align: 0.08em;
+	user-select: none;
+	-webkit-user-select: none;
+	animation: tx-chip-in 160ms var(--tx-ease);
+}
+
+.tx-empty-icon {
+	--icon-size: 1em;
+	--icon-stroke: 2px;
+	display: inline-flex;
+	color: var(--tx-rest);
+}
+
+.tx-empty-icon .svg-icon {
+	width: var(--icon-size);
+	height: var(--icon-size);
+}
+
+.tx-empty-action {
+	padding: 0.1em 0.7em;
+	border-radius: 999px;
+	background-color: var(--interactive-normal);
+	box-shadow: var(--input-shadow);
+	color: var(--text-normal);
+	font-weight: 500;
+	cursor: var(--cursor);
+	transition:
+		background-color 120ms var(--tx-ease),
+		color 120ms var(--tx-ease);
+}
+
+.tx-empty-action:hover {
+	background-color: var(--interactive-hover);
+}
+
+.tx-empty-action.tx-empty-danger {
+	color: var(--text-error);
+}
+
+.tx-empty-action.tx-empty-danger:hover {
+	background-color: var(--background-modifier-error);
+	color: var(--text-on-accent);
+}
+
+/* ---------------------------------------------------------------- markers as text */
+
+/* Source mode shows the markers. They stay readable and out of the way. */
+.tx-marker {
+	color: var(--tx-rest);
+	opacity: 0.75;
+}
+
+/* A marker without a partner. Sync ignores it, and the user must see it. */
+.tx-marker.tx-orphan {
+	opacity: 1;
+	color: var(--text-error);
+	text-decoration: underline wavy color-mix(in srgb, var(--text-error) 70%, transparent);
+	text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tx-span,
+	.tx-chip,
+	.tx-empty,
+	.tx-empty-action,
+	.markdown-source-view.mod-cm6 .cm-line.tx-line::after {
+		transition: none;
+		animation: none;
+	}
+}

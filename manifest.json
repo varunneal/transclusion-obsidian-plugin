@@ -1,0 +1,9 @@
+{
+	"id": "transclusion",
+	"name": "Transclusion",
+	"version": "0.1.0",
+	"minAppVersion": "1.5.0",
+	"description": "Keep a span of text in many notes at once. Edit any copy and every copy updates.",
+	"author": "Varun",
+	"isDesktopOnly": false
+}
